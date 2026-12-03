@@ -14,7 +14,7 @@ h1,h2,h3{margin:0}
 .logo{font-size:clamp(34px,8vw,68px);font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
 .sub{text-align:center;color:var(--mut);margin:6px 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(8px)}
-.hide{display:none!important}
+.hide{display:none!important}.ru{display:block;font-size:.78em;font-weight:400;opacity:.8;margin-top:2px}.lang{display:flex;gap:8px;justify-content:center;margin-bottom:8px}.lb{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 14px;font-size:15px}.lb.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#06122e;font-weight:700}
 .icons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
 .icons span{font-size:clamp(26px,6vw,40px);text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 0;animation:fl 3s ease-in-out infinite}
 .icons span:nth-child(2n){animation-delay:-1.2s}.icons span:nth-child(3n){animation-delay:-2s}
@@ -58,13 +58,13 @@ input:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
 <section id="home">
   <h1 class="logo">PERIPHERAL QUEST</h1>
-  <p class="sub">Компьютер құрылғылары әлемі</p>
+  <p class="sub" id="sub"></p>
   <div class="card">
     <div class="icons"><span>⌨️</span><span>🖱️</span><span>🖥️</span><span>🖨️</span><span>📠</span><span>🔊</span><span>🎤</span><span>🎧</span><span>🕹️</span><span>🖌️</span><span>📷</span><span>💾</span></div>
-    <p>Компьютердің 12 сыртқы құрылғысын, олардың қызметін, тарихын және өнертапқыштарын 5 деңгейде үйрен!</p>
-    <label for="nm">Аты-жөнің:</label>
-    <input id="nm" maxlength="40" placeholder="Мысалы: Аружан Серіков" autocomplete="off">
-    <button class="btn big" id="start">🚀 Ойынды бастау</button>
+    <p id="intro"></p>
+    <label for="nm" id="nmL"></label>
+    <input id="nm" maxlength="40" autocomplete="off">
+    <button class="btn big" id="start"></button>
   </div>
 </section>
 
@@ -88,99 +88,102 @@ input:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 <script>
 (function(){
 "use strict";
-// Құрылғылар: атауы, белгішесі, жылы, кезеңі, өнертапқышы, қызметі
+
+// n: атауы, y: жыл, h: өнертапқыш, f: қызметі, d: сипаттама  [kk, ru]
 var D=[
-{n:"Пернетақта",i:"⌨️",y:"1868 жыл",h:"Кристофер Шоулз және әріптестері",f:"Мәтін мен команданы енгізу"},
-{n:"Тінтуір",i:"🖱️",y:"1964 жыл",h:"Дуглас Энгельбарт және Билл Инглиш",f:"Меңзерді басқару"},
-{n:"Монитор",i:"🖥️",y:"1897 жыл",h:"Карл Фердинанд Браун",f:"Ақпаратты экранға шығару"},
-{n:"Принтер",i:"🖨️",y:"",h:"",f:"Ақпаратты қағазға шығару"},
-{n:"Сканер",i:"📠",y:"1957 жыл",h:"Рассел Кирш және әріптестері",f:"Қағаздағы ақпаратты цифрлау"},
-{n:"Динамик",i:"🔊",y:"1874–1877 жылдар",h:"",f:"Дыбысты шығару"},
-{n:"Микрофон",i:"🎤",y:"1878 жыл",h:"Дэвид Эдвард Хьюз",f:"Дыбысты қабылдау"},
-{n:"Құлаққап",i:"🎧",y:"1910 жыл",h:"Натаниэль Болдуин",f:"Дыбысты жеке тыңдау"},
-{n:"Джойстик",i:"🕹️",y:"",h:"",f:"Ойындарда объектіні басқару"},
-{n:"Графикалық планшет",i:"🖌️",y:"1957 жыл",h:"",f:"Қолмен сурет салу және жазу"},
-{n:"Веб-камера",i:"📷",y:"1991 жыл",h:"",f:"Бейне түсіру және бейнеқоңырау"},
-{n:"Флеш-жад",i:"💾",y:"1999–2000 жылдар",h:"",f:"Файлдарды сақтау"}
+{n:["Пернетақта","Клавиатура"],i:"⌨️",y:"1868",h:["Кристофер Шоулз және әріптестері","Кристофер Шоулз и коллеги"],f:["Мәтін мен команданы енгізу","Ввод текста и команд"],d:["Әріптер, сандар мен таңбалар жазылған пернелері бар, мәтін теруге арналған құрылғы","Устройство с клавишами букв, цифр и символов для набора текста"]},
+{n:["Тінтуір","Мышь"],i:"🖱️",y:"1964",h:["Дуглас Энгельбарт және Билл Инглиш","Дуглас Энгельбарт и Билл Инглиш"],f:["Меңзерді басқару","Управление курсором"],d:["Қолмен жылжытып, экрандағы меңзерді басқаратын, түймелері бар шағын құрылғы","Небольшое устройство с кнопками, которое двигают рукой, управляя курсором на экране"]},
+{n:["Монитор","Монитор"],i:"🖥️",y:"1897",h:["Карл Фердинанд Браун","Карл Фердинанд Браун"],f:["Ақпаратты экранға шығару","Вывод информации на экран"],d:["Компьютердегі суретті, мәтінді және бейнені көрсететін экран","Экран, который показывает изображение, текст и видео компьютера"]},
+{n:["Принтер","Принтер"],i:"🖨️",y:"",h:["",""],f:["Ақпаратты қағазға шығару","Вывод информации на бумагу"],d:["Компьютердегі құжат пен суретті қағазға басып шығаратын құрылғы","Устройство, печатающее документы и изображения на бумаге"]},
+{n:["Сканер","Сканер"],i:"📠",y:"1957",h:["Рассел Кирш және әріптестері","Рассел Кирш и коллеги"],f:["Қағаздағы ақпаратты цифрлау","Оцифровка информации с бумаги"],d:["Қағаздағы сурет пен мәтінді компьютерге көшіріп, цифрлық файлға айналдырады","Копирует изображение и текст с бумаги в компьютер в виде цифрового файла"]},
+{n:["Динамик","Динамик"],i:"🔊",y:"1874–1877",h:["",""],f:["Дыбысты шығару","Воспроизведение звука"],d:["Компьютерден шыққан музыка мен дыбысты бөлмеге естілетіндей шығарады","Воспроизводит музыку и звук компьютера так, чтобы слышно было в комнате"]},
+{n:["Микрофон","Микрофон"],i:"🎤",y:"1878",h:["Дэвид Эдвард Хьюз","Дэвид Эдвард Хьюз"],f:["Дыбысты қабылдау","Приём звука"],d:["Дауысты қабылдап, компьютерге жазуға мүмкіндік береді","Принимает голос и позволяет записывать его в компьютер"]},
+{n:["Құлаққап","Наушники"],i:"🎧",y:"1910",h:["Натаниэль Болдуин","Натаниэль Болдуин"],f:["Дыбысты жеке тыңдау","Личное прослушивание звука"],d:["Құлаққа тағып, дыбысты басқаларға кедергі жасамай тыңдауға арналған","Надеваются на уши, чтобы слушать звук, не мешая другим"]},
+{n:["Джойстик","Джойстик"],i:"🕹️",y:"",h:["",""],f:["Ойындарда объектіні басқару","Управление объектом в играх"],d:["Тұтқасы мен түймелері бар, ойындағы кейіпкер мен көлікті басқаратын құрылғы","Устройство с рычагом и кнопками для управления героем или машиной в играх"]},
+{n:["Графикалық планшет","Графический планшет"],i:"🖌️",y:"1957",h:["",""],f:["Қолмен сурет салу және жазу","Рисование и письмо от руки"],d:["Арнайы қаламмен бетіне сурет салып, жазуға болатын жалпақ тақтайша","Плоская панель, на которой специальным пером рисуют и пишут"]},
+{n:["Веб-камера","Веб-камера"],i:"📷",y:"1991",h:["",""],f:["Бейне түсіру және бейнеқоңырау","Съёмка видео и видеозвонки"],d:["Компьютерге қосылып, бейнеқоңырау кезінде адамның кескінін түсіреді","Подключается к компьютеру и снимает изображение человека во время видеозвонка"]},
+{n:["Флеш-жад","Флеш-накопитель"],i:"💾",y:"1999–2000",h:["",""],f:["Файлдарды сақтау","Хранение файлов"],d:["USB ұяшығына қосылатын, файлдарды алып жүруге арналған шағын жад","Небольшой накопитель с USB-разъёмом для переноски файлов"]}
 ];
+var U={
+sub:["Компьютер құрылғылары әлемі","Мир компьютерных устройств"],
+intro:["Компьютердің 12 сыртқы құрылғысын, олардың қызметін, тарихын және өнертапқыштарын 5 деңгейде үйрен!","Узнай о 12 периферийных устройствах компьютера, их назначении, истории и изобретателях за 5 уровней!"],
+nmL:["Аты-жөнің:","Твоё имя:"],ph:["Мысалы: Аружан Серіков","Например: Аружан Серикова"],ph2:["Алдымен атыңды жаз!","Сначала введи имя!"],
+start:["🚀 Ойынды бастау","🚀 Начать игру"],
+lv:[["1-деңгей: Құрылғыны таны!","2-деңгей: Тарихты тап!","3-деңгей: Кім ойлап тапты?","4-деңгей: Қызметін анықта!","5-деңгей: Жылдам тест"],["Уровень 1: Узнай устройство!","Уровень 2: Найди историю!","Уровень 3: Кто изобрёл?","Уровень 4: Определи функцию!","Уровень 5: Быстрый тест"]],
+ok:["✅ Дұрыс! +10 ұпай","✅ Верно! +10 очков"],bonus:["🔥 Қатарынан 3 жауап: +20 бонус!","🔥 3 подряд: бонус +20!"],
+to:["⏰ Уақыт бітті! ","⏰ Время вышло! "],bad:["❌ Қате. ","❌ Неверно. "],right:["Дұрыс жауап: ","Правильный ответ: "],
+nx:["Келесі ➜","Далее ➜"],nl:["Деңгейді аяқтау ➜","Завершить уровень ➜"],nr:["Нәтижені көру 🏆","Смотреть результат 🏆"],
+done:[" — аяқталды! 🎉"," — пройден! 🎉"],cr:["дұрыс жауап","верных ответов"],ts:["жалпы ұпай","всего очков"],opened:["Келесі деңгей ашылды: ","Открыт следующий уровень: "],go:["Жалғастыру ➜","Продолжить ➜"],
+cong:[", құттықтаймыз!",", поздравляем!"],medal:[["Алтын марапат","Қола марапат","Күміс марапат"],["Золотая награда","Бронзовая награда","Серебряная награда"]],
+pts:["жинаған ұпай","набрано очков"],pc:["нәтиже","результат"],cc:["дұрыс жауап","верных"],wc:["қате жауап","ошибок"],again:["🔁 Қайта ойнау","🔁 Играть снова"]
+};
+function two(a,b){return a+'<span class="ru">'+b+'</span>'}
+function u(k){var v=U[k];return two(v[0],v[1])}
+function es(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var LVN=[10,10,6,12,10];
 function $(id){return document.getElementById(id)}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i})}
-function opts(correct,pool){var w=shuf(uniq(pool).filter(function(x){return x!==correct})).slice(0,3);return shuf(w.concat([correct]))}
-
-var withY=D.filter(function(d){return d.y}),withH=D.filter(function(d){return d.h});
-var allN=D.map(function(d){return d.n}),allY=withY.map(function(d){return d.y}),allH=withH.map(function(d){return d.h}),allF=D.map(function(d){return d.f});
-
-function qs(level){
-  var out=[];
-  if(level===0)D.forEach(function(d){out.push({t:"Бұл қандай құрылғы?",pic:d.i,a:d.n,o:opts(d.n,allN),e:"Бұл — "+d.n+": "+d.f.toLowerCase()+"."})});
-  if(level===1)withY.forEach(function(d){out.push({t:d.n+" қай жылы (кезеңде) пайда болды?",pic:d.i,a:d.y,o:opts(d.y,allY),e:d.n+" — "+d.y+"."})});
-  if(level===2)withH.forEach(function(d){out.push({t:d.n+" құрылғысын кім ойлап тапты?",pic:d.i,a:d.h,o:opts(d.h,allH),e:d.n+" — "+d.h+"."})});
-  if(level===3)D.forEach(function(d){out.push({t:"«"+d.f+"» — қай құрылғының қызметі?",pic:"",a:d.n,o:opts(d.n,allN),e:d.f+" — "+d.n+" қызметі."})});
-  if(level===4){
-    var all=[];qs(0).forEach(function(x){all.push(x)});qs(1).forEach(function(x){all.push(x)});qs(2).forEach(function(x){all.push(x)});qs(3).forEach(function(x){all.push(x)});
-    return shuf(all).slice(0,10);
-  }
-  return shuf(out);
+function yr(y,l){var r=y.indexOf("–")>0;return l===0?y+(r?" жылдар":" жыл"):y+(r?" гг.":" г.")}
+function qs(lv){
+  if(lv===4)return shuf([0,1,2,3].reduce(function(a,l){return a.concat(qs(l))},[])).slice(0,10);
+  var src=lv===1?D.filter(function(d){return d.y}):lv===2?D.filter(function(d){return d.h[0]}):D;
+  function op(d){if(lv===1)return{k:d.y,s:[yr(d.y,0),yr(d.y,1)]};if(lv===2)return{k:d.h[0],s:d.h};return{k:d.n[0],s:d.n}}
+  return shuf(src.map(function(d){
+    var c=op(d),seen={},pool=[];
+    src.forEach(function(x){var o=op(x);if(o.k!==c.k&&!seen[o.k]){seen[o.k]=1;pool.push(o)}});
+    var o=shuf(shuf(pool).slice(0,3).concat([c])),n=d.n,t,e;
+    if(lv===0){t=["Сипаттамаға қарап құрылғыны тап: «"+d.d[0]+"».","Найди устройство по описанию: «"+d.d[1]+"»."];e=["Бұл — "+n[0]+": "+d.f[0].toLowerCase()+".","Это — "+n[1]+": "+d.f[1].toLowerCase()+"."]}
+    if(lv===1){t=[n[0]+" қай жылы (кезеңде) пайда болды?","Когда появилось устройство «"+n[1]+"»?"];e=[n[0]+" — "+c.s[0]+".",n[1]+" — "+c.s[1]+"."]}
+    if(lv===2){t=[n[0]+" құрылғысын кім ойлап тапты?","Кто изобрёл устройство «"+n[1]+"»?"];e=[n[0]+" — "+d.h[0]+".",n[1]+" — "+d.h[1]+"."]}
+    if(lv===3){t=["«"+d.f[0]+"» — қай құрылғының қызметі?","«"+d.f[1]+"» — функция какого устройства?"];e=[d.f[0]+" — "+n[0]+".",d.f[1]+" — "+n[1]+"."]}
+    return{t:t,a:c.k,o:o,c:c,e:e};
+  }));
 }
-var LV=[
- {t:"1-деңгей: Құрылғыны таны!",n:10},
- {t:"2-деңгей: Тарихты тап!",n:10},
- {t:"3-деңгей: Кім ойлап тапты?",n:6},
- {t:"4-деңгей: Қызметін анықта!",n:12},
- {t:"5-деңгей: Жылдам тест",n:10}
-];
 var S;
 function reset(){S={name:"",lv:0,qi:0,score:0,streak:0,ok:0,bad:0,res:[0,0,0,0,0],tot:[0,0,0,0,0],list:[],locked:false,tmr:null,left:15}}
 reset();
-
-// Дыбыс
 var AC=null;
-function beep(good){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type=good?"sine":"sawtooth";var t=AC.currentTime;if(good){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(150,t+.15)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.35)}catch(e){}}
-
+function beep(g){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),x=AC.createGain();o.connect(x);x.connect(AC.destination);o.type=g?"sine":"sawtooth";var t=AC.currentTime;if(g){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(150,t+.15)}x.gain.setValueAtTime(.15,t);x.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.35)}catch(e){}}
 function show(id){["home","game","inter","end"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
-
+["sub","intro","nmL","start"].forEach(function(k){$(k).innerHTML=u(k)});
+$("nm").placeholder=U.ph[0]+" / "+U.ph[1];
 $("start").onclick=function(){
   var v=$("nm").value.trim();
-  if(!v){$("nm").focus();$("nm").placeholder="Алдымен атыңды жаз!";return}
-  reset();S.name=v;S.lv=0;beep(true);startLevel();
+  if(!v){$("nm").focus();$("nm").placeholder=U.ph2[0]+" / "+U.ph2[1];return}
+  reset();S.name=v;beep(true);startLevel();
 };
 $("nm").onkeydown=function(e){if(e.key==="Enter")$("start").click()};
-
 function startLevel(){
   S.list=qs(S.lv);S.qi=0;S.tot[S.lv]=S.list.length;
-  $("pl").textContent="👤 "+S.name;
-  $("tm").classList.toggle("hide",S.lv!==4);
+  $("pl").textContent="👤 "+S.name;$("tm").classList.toggle("hide",S.lv!==4);
   show("game");render();
 }
-function totalQ(){return S.tot.reduce(function(a,b){return a+b},0)}
 function render(){
   clearInterval(S.tmr);S.locked=false;
-  var q=S.list[S.qi];
-  $("lv").textContent=LV[S.lv].t+" • "+(S.qi+1)+"/"+S.list.length;
-  $("q").textContent=q.t;
-  var p=$("pic");if(q.pic){p.textContent=q.pic;p.classList.remove("hide");p.style.animation="none";void p.offsetWidth;p.style.animation=""}else p.classList.add("hide");
+  var q=S.list[S.qi],n=" • "+(S.qi+1)+"/"+S.list.length;
+  $("lv").innerHTML=two(U.lv[0][S.lv]+n,U.lv[1][S.lv]+n);
+  $("q").innerHTML=two(q.t[0],q.t[1]);
   var box=$("ans");box.innerHTML="";
-  q.o.forEach(function(o){var b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=function(){answer(o,b)};box.appendChild(b)});
-  $("fb").innerHTML="";$("next").classList.add("hide");
-  $("sc").textContent=S.score;
+  q.o.forEach(function(o){var b=document.createElement("button");b.className="opt";b.innerHTML=two(es(o.s[0]),es(o.s[1]));b.setAttribute("data-k",o.k);b.onclick=function(){answer(o,b)};box.appendChild(b)});
+  $("fb").innerHTML="";$("next").classList.add("hide");$("sc").textContent=S.score;
   $("pb").style.width=(S.lv*20+S.qi/S.list.length*20)+"%";
   if(S.lv===4){S.left=15;$("tm").textContent="⏱ 15";S.tmr=setInterval(function(){S.left--;$("tm").textContent="⏱ "+S.left;if(S.left<=0){clearInterval(S.tmr);answer(null,null)}},1000)}
 }
 function answer(o,btn){
   if(S.locked)return;S.locked=true;clearInterval(S.tmr);
-  var q=S.list[S.qi],good=o===q.a,fb=$("fb");
-  [].forEach.call($("ans").children,function(b){b.disabled=true;if(b.textContent===q.a)b.classList.add("ok")});
+  var q=S.list[S.qi],good=!!o&&o.k===q.a,fb=$("fb");
+  [].forEach.call($("ans").children,function(b){b.disabled=true;if(b.getAttribute("data-k")===q.a)b.classList.add("ok")});
   if(good){
-    S.ok++;S.res[S.lv]++;S.streak++;S.score+=10;var m="✅ Дұрыс! +10 ұпай";
-    if(S.streak%3===0){S.score+=20;m+=" 🔥 Қатарынан 3 жауап: +20 бонус!"}
-    fb.className="fb ok";fb.textContent=m;
+    S.ok++;S.res[S.lv]++;S.streak++;S.score+=10;var b0=U.ok[0],b1=U.ok[1];
+    if(S.streak%3===0){S.score+=20;b0+=" "+U.bonus[0];b1+=" "+U.bonus[1]}
+    fb.className="fb ok";fb.innerHTML=two(b0,b1);
   }else{
     S.bad++;S.streak=0;if(btn)btn.classList.add("bad");
-    fb.className="fb bad";fb.textContent=(o===null?"⏰ Уақыт бітті! ":"❌ Қате. ")+"Дұрыс жауап: "+q.a+". "+q.e;
+    var p=o===null?U.to:U.bad;
+    fb.className="fb bad";fb.innerHTML=two(es(p[0]+U.right[0]+q.c.s[0]+". "+q.e[0]),es(p[1]+U.right[1]+q.c.s[1]+". "+q.e[1]));
   }
   beep(good);$("sc").textContent=S.score;
-  var n=$("next");n.classList.remove("hide");n.textContent=(S.qi+1<S.list.length)?"Келесі ➜":(S.lv<4?"Деңгейді аяқтау ➜":"Нәтижені көру 🏆");n.focus();
+  var n=$("next");n.classList.remove("hide");n.innerHTML=u((S.qi+1<S.list.length)?"nx":(S.lv<4?"nl":"nr"));n.focus();
 }
 $("next").onclick=function(){
   S.qi++;
@@ -189,17 +192,17 @@ $("next").onclick=function(){
   if(S.lv<4)interlude();else finish();
 };
 function interlude(){
-  var r=S.res[S.lv],t=S.tot[S.lv];
-  $("interBox").innerHTML='<h2>'+LV[S.lv].t+' — аяқталды! 🎉</h2><div class="stats"><div class="stat"><b>'+r+'/'+t+'</b>дұрыс жауап</div><div class="stat"><b>'+S.score+'</b>жалпы ұпай</div></div><p style="color:var(--mut)">Келесі деңгей ашылды: <b style="color:var(--ac)">'+LV[S.lv+1].t+'</b></p><button class="btn big" id="go">Жалғастыру ➜</button>';
+  var i=S.lv;
+  $("interBox").innerHTML='<h2>'+two(U.lv[0][i]+U.done[0],U.lv[1][i]+U.done[1])+'</h2><div class="stats"><div class="stat"><b>'+S.res[i]+'/'+S.tot[i]+'</b>'+u("cr")+'</div><div class="stat"><b>'+S.score+'</b>'+u("ts")+'</div></div><p style="color:var(--mut)">'+two(U.opened[0]+'<b style="color:var(--ac)">'+U.lv[0][i+1]+'</b>',U.opened[1]+'<b style="color:var(--ac)">'+U.lv[1][i+1]+'</b>')+'</p><button class="btn big" id="go">'+u("go")+'</button>';
   show("inter");
   $("go").onclick=function(){S.lv++;startLevel()};
 }
 function finish(){
-  var T=totalQ(),pct=Math.round(S.ok/T*100),medal,mn;
-  if(pct>=85){medal="🥇";mn="Алтын"}else if(pct>=60){medal="🥈";mn="Күміс"}else{medal="🥉";mn="Қола"}
-  var rows="";LV.forEach(function(l,i){rows+="<div><span>"+l.t+"</span><b>"+S.res[i]+"/"+S.tot[i]+"</b></div>"});
-  $("endBox").innerHTML='<h2 style="text-align:center">'+S.name+', құттықтаймыз!</h2><div class="medal">'+medal+'</div><h3 style="text-align:center;color:var(--gold)">'+mn+' марапат</h3><div class="stats"><div class="stat"><b>'+S.score+'</b>жинаған ұпай</div><div class="stat"><b>'+pct+'%</b>нәтиже</div><div class="stat"><b>'+S.ok+'</b>дұрыс жауап</div><div class="stat"><b>'+S.bad+'</b>қате жауап</div></div><div class="rows">'+rows+'</div><button class="btn big" id="again">🔁 Қайта ойнау</button>';
-  $("pb").style.width="100%";show("end");beep(true);
+  var T=S.tot.reduce(function(a,b){return a+b},0),pct=Math.round(S.ok/T*100),m,i,nm=es(S.name);
+  if(pct>=85){m="🥇";i=0}else if(pct>=60){m="🥈";i=2}else{m="🥉";i=1}
+  var rows="";U.lv[0].forEach(function(l,k){rows+="<div><span>"+two(l,U.lv[1][k])+"</span><b>"+S.res[k]+"/"+S.tot[k]+"</b></div>"});
+  $("endBox").innerHTML='<h2 style="text-align:center">'+two(nm+U.cong[0],nm+U.cong[1])+'</h2><div class="medal">'+m+'</div><h3 style="text-align:center;color:var(--gold)">'+two(U.medal[0][i],U.medal[1][i])+'</h3><div class="stats"><div class="stat"><b>'+S.score+'</b>'+u("pts")+'</div><div class="stat"><b>'+pct+'%</b>'+u("pc")+'</div><div class="stat"><b>'+S.ok+'</b>'+u("cc")+'</div><div class="stat"><b>'+S.bad+'</b>'+u("wc")+'</div></div><div class="rows">'+rows+'</div><button class="btn big" id="again">'+u("again")+'</button>';
+  show("end");beep(true);
   $("again").onclick=function(){var n=S.name;reset();S.name=n;$("nm").value=n;show("home")};
 }
 })();
